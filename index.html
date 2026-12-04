@@ -62,7 +62,7 @@ a{color:inherit}
 .links{display:flex;gap:calc(44*var(--u));flex-wrap:wrap;font-size:calc(26*var(--u));letter-spacing:-.01em}
 .links a{text-decoration:none;background:linear-gradient(var(--pink),var(--pink)) 0 100%/0 2px no-repeat;transition:background-size .35s var(--e)}
 .links a:hover,.links a:focus-visible{background-size:100% 2px;outline:none}
-.zoom{cursor:zoom-in}.js .zoom.rv.in{clip-path:none}.zoom:hover{z-index:500!important}
+.zoom{cursor:zoom-in}.hero .card.zoom{cursor:default}.js .zoom.rv.in{clip-path:none}.zoom:hover{z-index:500!important}
 .zoom img{transition:transform .55s cubic-bezier(.34,1.56,.64,1),filter .3s}
 .zoom:hover img{transform:scale(1.05) rotate(var(--hr,-1.6deg));filter:saturate(1.08)}.zoom.fromR{--hr:1.6deg}
 @property --amp{syntax:'<number>';inherits:false;initial-value:0}
@@ -347,7 +347,7 @@ onScroll();
 
 // ampliar imagens
 const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
-const zooms = [...document.querySelectorAll('.zoom img')]; let cur = -1;
+const zooms = [...document.querySelectorAll('.zoom:not(.card) img')]; let cur = -1;
 const show = (i) => { cur = (i + zooms.length) % zooms.length; lbImg.src = zooms[cur].src; lbImg.alt = zooms[cur].alt; lb.scrollTop = 0; lb.classList.add('open'); lb.querySelector('button').focus(); document.body.style.overflow = 'hidden'; };
 const hide = () => { lb.classList.remove('open'); document.body.style.overflow = ''; if (zooms[cur]) zooms[cur].closest('figure').focus?.(); };
 zooms.forEach((im, i) => { const f = im.closest('figure'); f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'Ampliar: ' + im.alt);
