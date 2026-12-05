@@ -86,23 +86,31 @@ a{color:inherit}
 .revc .gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.32) 0,rgba(255,255,255,.4) 1.1%,rgba(0,0,0,.14) 2.6%,rgba(0,0,0,0) 6%),linear-gradient(118deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.24) 50%,rgba(255,255,255,0) 63%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.06))}
 .revc:hover .cov{transform:perspective(1800px) rotateY(-5deg) rotateX(1deg) rotate(0deg) scale(1.04)}.revc:hover img{transform:none!important}
 .zine img{display:block;width:100%;height:auto}
-/* topo fixo */
-.top{position:fixed;inset:0 0 auto;z-index:1000;background:rgba(245,245,245,.8);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid rgba(0,0,0,.06);transform:translateY(-100%);transition:transform .5s var(--e)}
-.top.show{transform:none}
-.top .in{max-width:1400px;margin:auto;display:flex;align-items:center;gap:10px;padding:0 max(3vw,16px);height:68px}
-.top .nm{flex:none;display:flex;flex-direction:column;gap:1px;margin-right:auto;text-decoration:none;color:var(--ink);line-height:1.1;white-space:nowrap}
-.top .nm b{font-weight:600;font-size:16px;letter-spacing:-.01em}
+/* topo fixo: barra flutuante arredondada */
+.top{position:fixed;top:12px;left:0;right:0;z-index:1000;padding:0 max(2vw,10px);pointer-events:none;opacity:0;transform:translateY(calc(-100% - 20px));transition:transform .55s var(--e),opacity .4s}
+.top.show{opacity:1;transform:none}
+.top .in{pointer-events:auto;position:relative;max-width:1340px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;height:60px;padding:0 9px 0 10px;border-radius:18px;background:linear-gradient(100deg,rgba(231,231,233,.84),rgba(238,235,237,.74));-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.07);overflow:hidden}
+.top .nm{justify-self:start;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);white-space:nowrap;border-radius:11px}
+.top .logo{flex:none;width:38px;height:38px;border-radius:11px;background:var(--pink);display:grid;place-items:center}
+.top .logo img{width:25px}
+.top .nmt{display:flex;flex-direction:column;gap:1px;line-height:1.1}
+.top .nm b{font-weight:600;font-size:16px;letter-spacing:.01em;text-transform:uppercase}
 .top .nm small{font-family:VT323,ui-monospace,monospace;font-size:16px;color:var(--grey);letter-spacing:.02em}
-.top .chip{border:1px solid rgba(0,0,0,.09);border-radius:99px;background:rgba(255,255,255,.72)}
-.top nav{display:flex;gap:2px;padding:4px;overflow-x:auto;scrollbar-width:none}
-.top nav a{flex:none;text-decoration:none;text-transform:lowercase;color:#555;font-size:14px;font-weight:500;padding:8px 13px;border-radius:99px;transition:background .25s,color .25s}
-.top nav a:hover{color:var(--ink);background:#ededed}.top nav a.on{color:var(--ink);background:#e6e6e6}
-.top .loc{flex:none;display:flex;align-items:center;gap:6px;padding:9px 15px;font-family:VT323,ui-monospace,monospace;font-size:17px;color:#444;white-space:nowrap}
+.top nav{justify-self:center;display:flex;gap:24px;padding:0 4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{flex:none;position:relative;text-decoration:none;text-transform:lowercase;color:#555;font-size:14px;font-weight:500;padding:8px 0;transition:color .25s}
+.top nav a:hover{color:var(--ink)}.top nav a.on{color:var(--ink);font-weight:600}
+.top nav a::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--pink);transform:translateX(-50%) scale(0);transition:transform .3s var(--e)}
+.top nav a.on::after{transform:translateX(-50%) scale(1)}
+.top .rt{justify-self:end;display:flex;align-items:center;gap:8px}
+.top .loc{display:flex;align-items:center;gap:6px;padding:0 6px;font-family:VT323,ui-monospace,monospace;font-size:17px;color:#444;white-space:nowrap}
 .top .loc svg{width:13px;height:13px;flex:none}
-.top .cta{flex:none;text-decoration:none;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:12px 20px;border-radius:99px;white-space:nowrap;transition:background .25s,transform .25s var(--e)}
+.top .cta{flex:none;text-decoration:none;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:12px 18px;border-radius:12px;white-space:nowrap;transition:background .25s,transform .25s var(--e)}
 .top .cta:hover{background:#2c2c2c;transform:translateY(-1px)}
-@media (max-width:1240px){.top .loc{display:none}}
-.prog{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:var(--pink);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+@media (max-width:1400px){.top nav{gap:16px}.top nav a{font-size:13.5px}}
+@media (max-width:1120px){.top .loc{display:none}}
+@media (max-width:1040px){.top .nmt{display:none}}
+.prog{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--pink);transform-origin:0 50%;transform:scaleX(var(--p,0))}
 /* lightbox */
 .lb{position:fixed;inset:0;z-index:1100;background:rgba(16,16,16,.92);display:none;overflow:auto;padding:56px 16px;cursor:zoom-out}
 .lb.open{display:block}.lb img{width:auto;max-width:min(100%,1100px);height:auto;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:lbin .45s var(--e)}
@@ -205,7 +213,7 @@ a{color:inherit}
   .links{flex-direction:column;gap:10px;font-size:16px}
   .contato .g{display:none}.contato .mc{display:block;width:200px}
   .post .ph{font-size:14px;padding:10px 12px;gap:10px}.post .ph b{width:28px;height:28px;font-size:12px}.post{border-radius:16px;padding:4px}
-  .top .in{height:58px;gap:8px}.top .nm{display:none}.top nav{flex:1}.top .cta{padding:10px 14px;font-size:13px}
+  .top{top:8px}.top .in{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;height:52px;padding:0 6px 0 8px;border-radius:16px}.top .nmt{display:none}.top nav{justify-self:stretch;gap:16px;-webkit-mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}.top .cta{padding:9px 12px;font-size:13px;border-radius:11px}
 }
 
 /* cursor pixel art */
@@ -213,7 +221,7 @@ html,body,*,*::before,*::after{cursor:url("data:image/png;base64,iVBORw0KGgoAAAA
 </style>
 </head>
 <body>
-<header class="top" id="top"><div class="in"><a class="nm" href="#inicio"><b>tiffany oliveira</b><small>designer gráfico &amp; ux/ui</small></a><nav class="chip" aria-label="Seções"><a href="#sobre">Sobre</a><a href="#social-media">Social media</a><a href="#email-marketing">E-mail marketing</a><a href="#site-e-app">Site e app</a><a href="#ux-ui">UX/UI</a><a href="#diagramacao">Diagramação</a><a href="#colagem">Colagem</a></nav><span class="loc chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>São Paulo · Brasil</span><a class="cta" href="#contato">fale comigo</a></div><span class="prog" id="prog"></span></header>
+<header class="top" id="top"><div class="in"><a class="nm" href="#inicio"><span class="logo"><img src="img/g10.png" alt="" width="117" height="81"></span><span class="nmt"><b>tiffany oliveira</b><small>designer gráfico &amp; ux/ui</small></span></a><nav aria-label="Seções"><a href="#sobre">Sobre</a><a href="#social-media">Social media</a><a href="#email-marketing">E-mail marketing</a><a href="#site-e-app">Site e app</a><a href="#ux-ui">UX/UI</a><a href="#diagramacao">Diagramação</a><a href="#colagem">Colagem</a></nav><div class="rt"><span class="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>São Paulo · Brasil</span><a class="cta" href="#contato">fale comigo</a></div><span class="prog" id="prog"></span></div></header>
 <main>
 <section id="inicio" class="sec keep hero" style="--h:900"><div class="a t hd up" style="--x:45;--y:42.7;--w:400;--fs:24;--mfs:12;--lh:1.0;--kmin:10;">Tiffany Oliveira</div><div class="a t hd up" style="--x:950;--y:42.7;--w:400;--fs:24;--mfs:12;--lh:1.0;--kmin:10;text-align:right">Portfolio de design</div><div class="a g bob rv pop" style="--x:73;--y:134.0;--w:117;--d:2"><img src="img/g10.png" alt="" width="117" height="81"></div><div class="a g hl rv drop" style="--x:105;--y:330.0;--w:99;--d:0"><img src="img/g3.png" alt="" width="99" height="168"></div><div class="a g hl ink rv spinin" style="--x:209;--y:332.0;--w:159;--d:1"><img src="img/g13.png" alt="" width="159" height="160"></div><div class="a g hl rv drop" style="--x:381;--y:332.0;--w:112;--d:2"><img src="img/g7.png" alt="" width="112" height="157"></div><div class="a g hl rv drop" style="--x:511;--y:334.0;--w:117;--d:3"><img src="img/g5.png" alt="" width="117" height="159"></div><div class="a g hl rv drop" style="--x:641;--y:336.0;--w:156;--d:4"><img src="img/g4.png" alt="" width="156" height="163"></div><div class="a g hl ink rv spinin" style="--x:796;--y:333.0;--w:169;--d:5"><img src="img/g12.png" alt="" width="169" height="170"></div><div class="a g hl rv drop" style="--x:984;--y:332.0;--w:91;--d:6"><img src="img/g6.png" alt="" width="91" height="167"></div><div class="a g hl rv drop" style="--x:1074;--y:348.0;--w:68;--d:7"><img src="img/g8.png" alt="" width="68" height="145"></div><div class="a g hl ink rv spinin" style="--x:1149;--y:329.0;--w:172;--d:8"><img src="img/g11.png" alt="" width="172" height="173"></div><figure class="a im card rv fan zoom" style="--x:56;--y:450.0;--w:245;--d:0;--r:-4deg;z-index:16"><img src="img/p16.webp" alt="Peça do portfólio" width="245" height="302" decoding="async"></figure><figure class="a im card rv fan zoom" style="--x:505;--y:483.0;--w:206;--d:1;--r:-2deg;z-index:17"><img src="img/p17.webp" alt="Peça do portfólio" width="206" height="277" decoding="async"></figure><figure class="a im card rv fan zoom" style="--x:320;--y:470.0;--w:225;--d:2;--r:3deg;z-index:18"><img src="img/p18.webp" alt="Peça do portfólio" width="225" height="266" decoding="async"></figure><figure class="a im card rv fan zoom" style="--x:695;--y:470.0;--w:173;--d:3;--r:4deg;z-index:19"><img src="img/p19.webp" alt="Peça do portfólio" width="173" height="293" decoding="async"></figure><figure class="a im card rv fan zoom" style="--x:841;--y:473.0;--w:268;--d:4;--r:-3deg;z-index:20"><img src="img/p20.webp" alt="Peça do portfólio" width="268" height="320" decoding="async"></figure><div class="a g bob2 rv pop" style="--x:1167;--y:617.0;--w:171;--d:6"><img src="img/g9.png" alt="" width="171" height="210"></div></section>
 <section id="sobre" class="sec flow sobre" style="--h:890"><div class="a t h1" data-split="chars" style="--x:214;--y:36.4;--w:600;--fs:85;--mfs:40;--lh:1.0;--kmin:0;">[.SOBRE MIM]</div><div class="a t up just ind" data-split="words" style="--x:57;--y:166.7;--w:1296;--fs:32.5;--mfs:16;--lh:1.36;--kmin:0;--ind:158">Oi! Eu sou <em class="pk">Tiffany</em>, designer com mais de 5 anos de experiência em design digital, comunicação visual, social media, mídia paga e materiais promocionais. Ao longo da minha trajetória, também tive contato com design editorial e experiência de usuário.</div><figure class="a im photo rv rise" style="--x:160;--y:350.0;--w:310;--d:1"><img src="img/photo.webp" alt="Foto de Tiffany criança" width="310" height="540" loading="lazy" decoding="async"></figure><div class="a g twinkle rv pop" style="--x:85;--y:444.0;--w:144;--d:1"><img src="img/g24.png" alt="" width="144" height="129"></div><div class="a fitbox" style="--x:596;--y:508.0;--w:744"><span class="fl l1">Crio visuais ousados e</span><span class="fl l2">expressivos.</span><span class="fl l3">E sou muito</span><span class="fl l4"><b class="yl">apaixonada</b> por <b class="bl">tudo.</b></span></div></section>
