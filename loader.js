@@ -16,7 +16,8 @@
     '#tl-title .tl-st{font-family:Inter,sans-serif;font-weight:500}' +
     '#tl-lab{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;min-height:20px}' +
     '#tl-bar{font-family:VT323,monospace;font-size:min(24px,5.6vw);white-space:pre}' +
-    'html.tl-lock,html.tl-lock body{overflow:hidden!important}';
+    'html.tl-lock,html.tl-lock body{overflow:hidden!important}' +
+    'html.tl-reset #inicio,html.tl-reset #inicio *{transition:none!important;animation:none!important}';
   var st = document.createElement('style');
   st.textContent = css;
   (document.head || html).appendChild(st);
@@ -104,26 +105,21 @@
     lab.textContent = '[.PRONTO]';
   }
 
-  /* ---------- segurar a animação de entrada da capa até o loading sair ---------- */
-  var held = [], mo = null;
-  function holdHero() {
+  /* ---------- replay da animação de entrada da capa quando o loading sai ----------
+     A capa pode começar a animar escondida atrás do loading (depende de quão rápido a página
+     carrega). Ao fechar o loading, a animação é reiniciada para ser sempre vista. */
+  function replayHero() {
     var hero = document.getElementById('inicio');
-    if (!hero || !window.MutationObserver) return;
-    mo = new MutationObserver(function (list) {
-      list.forEach(function (r) {
-        var t = r.target;
-        if (t.classList && t.classList.contains('in')) { t.classList.remove('in'); held.push(t); }
-      });
-    });
-    mo.observe(hero, { attributes: true, attributeFilter: ['class'], subtree: true });
+    if (!hero) return;
+    var els = [].slice.call(hero.querySelectorAll('.in'));
+    if (!els.length) return;
+    html.classList.add('tl-reset');
+    els.forEach(function (t) { t.classList.remove('in'); });
+    void hero.offsetWidth;
+    html.classList.remove('tl-reset');
+    void hero.offsetWidth;
+    els.forEach(function (t) { t.classList.add('in'); });
   }
-  function releaseHero() {
-    if (mo) mo.disconnect();
-    held.forEach(function (t) { t.classList.add('in'); });
-    held = [];
-  }
-  if (document.getElementById('inicio')) holdHero();
-  else document.addEventListener('DOMContentLoaded', holdHero);
 
   /* ---------- tempo ---------- */
   var t0 = Date.now(), loaded = document.readyState === 'complete', animDone = false, closed = false, timer;
@@ -141,7 +137,7 @@
     setTimeout(function () {
       el.classList.add('tl-out');
       html.classList.remove('tl-lock');
-      releaseHero();
+      replayHero();
       setTimeout(function () { el.remove(); st.remove(); }, 700);
     }, delay);
   }
