@@ -176,22 +176,20 @@
   }
   function done() { animDone = true; finalState(); poll = setInterval(tryClose, 100); tryClose(); }
 
-  /* progresso contínuo pelo relógio (requestAnimationFrame), em vez de saltos aleatórios */
-  var start = 0, lastDraw = 0;
-  function step(now) {
+  /* progresso contínuo pelo relógio (não depende de requestAnimationFrame, que pausa em abas ocultas) */
+  var start = 0;
+  function step() {
     if (closed) return;
+    var now = Date.now();
     if (!start) start = now;
     var k = Math.min(1, (now - start) / ANIM_MS);
     if (k >= 1) { done(); return; }
-    if (now - lastDraw >= FRAME_MS) {
-      lastDraw = now;
-      p = (1 - Math.pow(1 - k, 1.6)) * 100;
-      render();
-    }
-    requestAnimationFrame(step);
+    p = (1 - Math.pow(1 - k, 1.6)) * 100;
+    render();
+    setTimeout(step, FRAME_MS);
   }
   if (reduce) { finalState(); setTimeout(done, 500); }
-  else { render(); requestAnimationFrame(step); }
+  else { render(); setTimeout(step, FRAME_MS); }
   setTimeout(close, MAX_MS);
   el.addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
