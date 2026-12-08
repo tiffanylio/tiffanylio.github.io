@@ -1,13 +1,13 @@
 /* Tela de loading em ASCII art: smiley + BEM-VIND✱, exibida antes da página.
    Para remover: apague este arquivo e a linha <script src="loader.js"></script> do index.html. */
 (function () {
-  var MIN_MS = 2400, MAX_MS = 7000;
+  var ANIM_MS = 1300, MIN_MS = 1300, MAX_MS = 4500, FRAME_MS = 40;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var html = document.documentElement;
   var Y = '#d8a92b', K = '#101010', ACC = ['#e58ea9', '#93b0c9', '#d8c468'];
 
   var css =
-    '#tl-loader{position:fixed;inset:0;z-index:2147483000;background:#f5f5f5;color:#101010;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;transition:opacity .6s ease,visibility .6s;--tlu:calc(min(100vw,1400px)/1400)}' +
+    '#tl-loader{position:fixed;inset:0;z-index:2147483000;background:#f5f5f5;color:#101010;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;transition:opacity .4s ease,visibility .4s;--tlu:calc(min(100vw,1400px)/1400)}' +
     '#tl-loader.tl-out{opacity:0;visibility:hidden}' +
     '#tl-loader .tl-top{width:min(100vw,1400px);margin:0 auto;box-sizing:border-box;display:flex;justify-content:space-between;padding:calc(42.7*var(--tlu)) calc(50*var(--tlu)) 0 calc(45*var(--tlu));font-weight:600;letter-spacing:.01em;font-size:max(calc(24*var(--tlu)),10px);line-height:1;white-space:nowrap;text-transform:uppercase}' +
     '#tl-loader .tl-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}' +
@@ -16,6 +16,8 @@
     '#tl-title .tl-st{font-family:Inter,sans-serif;font-weight:500}' +
     '#tl-lab{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;min-height:20px}' +
     '#tl-bar{font-family:VT323,monospace;font-size:min(24px,5.6vw);white-space:pre}' +
+    /* textos em VT323 aparecem só quando a fonte chega, para não pular de fonte no meio */
+    '#tl-title,#tl-lab,#tl-bar{transition:opacity .2s}#tl-loader.tl-fw #tl-title,#tl-loader.tl-fw #tl-lab,#tl-loader.tl-fw #tl-bar{opacity:0}' +
     'html.tl-lock,html.tl-lock body{overflow:hidden!important}' +
     'html.tl-reset #inicio,html.tl-reset #inicio *{transition:none!important;animation:none!important}';
   var st = document.createElement('style');
@@ -56,6 +58,7 @@
   /* ---------- montar a tela ---------- */
   var el = document.createElement('div');
   el.id = 'tl-loader';
+  el.className = 'tl-fw';
   el.setAttribute('role', 'status');
   el.setAttribute('aria-label', 'Carregando o portfólio');
   el.innerHTML =
@@ -66,39 +69,66 @@
 
   var face = el.querySelector('#tl-face'), title = el.querySelector('#tl-title'),
       lab = el.querySelector('#tl-lab'), bar = el.querySelector('#tl-bar');
-  var N = frame(false), W = frame(true), spans = [], ts = [];
+  var N = frame(false), W = null, spans = [], ts = [], curT = [], curC = [];
+  var frag = document.createDocumentFragment();
   for (var k = 0; k < N.length; k++) {
-    var s = document.createElement('span'); face.appendChild(s); spans.push(s);
+    var s = document.createElement('span'); frag.appendChild(s); spans.push(s);
     ts.push((k % C) / C * 70 + Math.random() * 24 + 3);
-    if (k % C === C - 1) face.appendChild(document.createTextNode('\n'));
+    curT.push(''); curC.push('');
+    if (k % C === C - 1) frag.appendChild(document.createTextNode('\n'));
   }
+  face.appendChild(frag);
+
+  /* fonte VT323: mostra os textos quando ela carregar (ou depois de 600 ms, no máximo) */
+  function fontReady() { el.classList.remove('tl-fw'); }
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('24px VT323').then(fontReady, fontReady);
+    setTimeout(fontReady, 600);
+  } else fontReady();
+
   var T = 'BEM-VIND*';
   var SEC = ['[.SOBRE MIM]', '[.SOCIAL MEDIA]', '[.E-MAIL MARKETING]', '[.SITE E APP]', '[.UX/UI]', '[.DIAGRAMAÇÃO]', '[.COLAGEM]'];
   var SCR = ".:;'`*";
   function star(c) { return '<span class="tl-st"' + (c ? ' style="color:' + c + '"' : '') + '>✱</span>'; }
-  function show(g) { for (var i = 0; i < g.length; i++) { spans[i].textContent = g[i][0]; spans[i].style.color = g[i][1] || ''; } }
+  /* só mexe no caractere que mudou: menos trabalho por quadro, animação mais lisa */
+  function put(i, t, c) {
+    if (curT[i] !== t) { spans[i].textContent = t; curT[i] = t; }
+    c = c || '';
+    if (curC[i] !== c) { spans[i].style.color = c; curC[i] = c; }
+  }
+  function show(g) { for (var i = 0; i < g.length; i++) put(i, g[i][0], g[i][1]); }
 
-  var p = 0;
+  var p = 0, lastN = -1, lastPct = -1, lastLab = '';
   function render() {
     for (var i = 0; i < N.length; i++) {
-      var c = N[i], sp = spans[i];
-      if (!c[1]) { sp.textContent = ' '; continue; }
-      if (p >= ts[i]) { sp.textContent = c[0]; sp.style.color = c[1]; }
-      else if (p > ts[i] - 20) { sp.textContent = SCR[Math.random() * SCR.length | 0]; sp.style.color = '#bab3b6'; }
-      else sp.textContent = ' ';
+      var c = N[i];
+      if (!c[1]) { put(i, ' ', null); continue; }
+      if (p >= ts[i]) put(i, c[0], c[1]);
+      else if (p > ts[i] - 20) put(i, SCR[Math.random() * SCR.length | 0], '#bab3b6');
+      else put(i, ' ', null);
     }
-    var n = Math.floor(p / 100 * T.length), h = '';
-    for (var j = 0; j < T.length; j++) {
-      var ch = T[j];
-      h += j < n ? (ch === '*' ? star() : ch) : '<span style="color:#d6d6d6">' + (ch === '*' ? '·' : '_') + '</span>';
+    var n = Math.floor(p / 100 * T.length);
+    if (n !== lastN) {
+      lastN = n;
+      var h = '';
+      for (var j = 0; j < T.length; j++) {
+        var ch = T[j];
+        h += j < n ? (ch === '*' ? star() : ch) : '<span style="color:#d6d6d6">' + (ch === '*' ? '·' : '_') + '</span>';
+      }
+      title.innerHTML = h;
     }
-    title.innerHTML = h;
-    var m = Math.round(p / 100 * 20), b = '[';
-    for (var q = 0; q < 20; q++) b += q < m ? '<span style="color:' + ACC[q % 3] + '">✱</span>' : '<span style="color:#cfcfcf">·</span>';
-    bar.innerHTML = b + '] ' + ('00' + Math.round(p)).slice(-3) + '%';
-    lab.textContent = p >= 100 ? '[.PRONTO]' : SEC[Math.min(SEC.length - 1, Math.floor(p / 100 * SEC.length))];
+    var pct = Math.round(p);
+    if (pct !== lastPct) {
+      lastPct = pct;
+      var m = Math.round(p / 100 * 20), b = '[';
+      for (var q = 0; q < 20; q++) b += q < m ? '<span style="color:' + ACC[q % 3] + '">✱</span>' : '<span style="color:#cfcfcf">·</span>';
+      bar.innerHTML = b + '] ' + ('00' + pct).slice(-3) + '%';
+    }
+    var l = p >= 100 ? '[.PRONTO]' : SEC[Math.min(SEC.length - 1, Math.floor(p / 100 * SEC.length))];
+    if (l !== lastLab) { lastLab = l; lab.textContent = l; }
   }
   function finalState() {
+    p = 100;
     show(N);
     title.innerHTML = T.split('').map(function (ch) { return ch === '*' ? star(ACC[0]) : ch; }).join('');
     bar.innerHTML = '[' + Array.apply(null, Array(20)).map(function (_, q) { return '<span style="color:' + ACC[q % 3] + '">✱</span>'; }).join('') + '] 100%';
@@ -122,7 +152,7 @@
   }
 
   /* ---------- tempo ---------- */
-  var t0 = Date.now(), loaded = document.readyState === 'complete', animDone = false, closed = false, timer;
+  var t0 = Date.now(), loaded = document.readyState === 'complete', animDone = false, closed = false, poll;
   window.addEventListener('load', function () { loaded = true; tryClose(); });
   function tryClose() {
     if (closed || !animDone || !loaded || Date.now() - t0 < MIN_MS) return;
@@ -130,25 +160,38 @@
   }
   function close() {
     if (closed) return; closed = true;
-    clearTimeout(timer);
+    clearInterval(poll);
     finalState();
-    var delay = reduce ? 0 : 640;
-    if (!reduce) { setTimeout(function () { show(W); }, 0); setTimeout(function () { show(N); }, 320); }
+    var delay = reduce ? 0 : 420;
+    if (!reduce) {
+      setTimeout(function () { W = W || frame(true); show(W); }, 0);
+      setTimeout(function () { show(N); }, 220);
+    }
     setTimeout(function () {
       el.classList.add('tl-out');
       html.classList.remove('tl-lock');
       replayHero();
-      setTimeout(function () { el.remove(); st.remove(); }, 700);
+      setTimeout(function () { el.remove(); st.remove(); }, 450);
     }, delay);
   }
-  function tick() {
-    p = Math.min(100, p + Math.random() * 3 + 0.5);
-    render();
-    if (p < 100) timer = setTimeout(tick, 50);
-    else { animDone = true; finalState(); var wait = Math.max(0, MIN_MS - (Date.now() - t0)); setTimeout(tryClose, wait + 250); setInterval(tryClose, 200); }
+  function done() { animDone = true; finalState(); poll = setInterval(tryClose, 100); tryClose(); }
+
+  /* progresso contínuo pelo relógio (requestAnimationFrame), em vez de saltos aleatórios */
+  var start = 0, lastDraw = 0;
+  function step(now) {
+    if (closed) return;
+    if (!start) start = now;
+    var k = Math.min(1, (now - start) / ANIM_MS);
+    if (k >= 1) { done(); return; }
+    if (now - lastDraw >= FRAME_MS) {
+      lastDraw = now;
+      p = (1 - Math.pow(1 - k, 1.6)) * 100;
+      render();
+    }
+    requestAnimationFrame(step);
   }
-  if (reduce) { finalState(); animDone = true; setTimeout(tryClose, 900); setInterval(tryClose, 200); }
-  else { render(); timer = setTimeout(tick, 300); }
+  if (reduce) { finalState(); setTimeout(done, 500); }
+  else { render(); requestAnimationFrame(step); }
   setTimeout(close, MAX_MS);
   el.addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
