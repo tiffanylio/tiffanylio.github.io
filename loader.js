@@ -1,7 +1,7 @@
 /* Tela de loading em ASCII art: smiley + BEM-VIND✱, exibida antes da página.
    Para remover: apague este arquivo e a linha <script src="loader.js"></script> do index.html. */
 (function () {
-  var ANIM_MS = 1300, MIN_MS = 1300, MAX_MS = 4500, FRAME_MS = 40; /* MAX_MS: fecha sozinho se a página demorar demais */
+  var ANIM_MS = 1300, MIN_MS = 1300, MAX_MS = 4500, FRAME_MS = 40;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var html = document.documentElement;
   var Y = '#d8a92b', K = '#101010', ACC = ['#e58ea9', '#93b0c9', '#d8c468'];
@@ -31,9 +31,8 @@
     if (r > 0.86 && r < 0.98) return 1;
     for (var s = -1; s <= 1; s += 2) {
       var ex = u - s * 0.3, ey = v + 0.3;
-      /* wink: 0 = aberto, 0.5 = meio fechado, 1 = fechado (piscando) */
-      if (wink === 1 && s === -1) { if (Math.abs(ex) < 0.14 && Math.abs(ey - 0.04 - ex * ex * 2) < 0.045) return 1; }
-      else { var ry = (wink === 0.5 && s === -1) ? 0.085 : 0.2; if ((ex * ex) / (0.095 * 0.095) + (ey * ey) / (ry * ry) < 1) return 1; }
+      if (wink && s === -1) { if (Math.abs(ex) < 0.14 && Math.abs(ey - 0.04 - ex * ex * 2) < 0.045) return 1; }
+      else if ((ex * ex) / (0.095 * 0.095) + (ey * ey) / (0.2 * 0.2) < 1) return 1;
     }
     var sr = Math.hypot(u, v + 0.12);
     if (sr > 0.5 && sr < 0.6 && v > 0.08 && Math.abs(u) < 0.56) return 1;
@@ -70,7 +69,7 @@
 
   var face = el.querySelector('#tl-face'), title = el.querySelector('#tl-title'),
       lab = el.querySelector('#tl-lab'), bar = el.querySelector('#tl-bar');
-  var N = frame(0), W = null, HF = null, spans = [], ts = [], curT = [], curC = [];
+  var N = frame(false), W = null, spans = [], ts = [], curT = [], curC = [];
   var frag = document.createDocumentFragment();
   for (var k = 0; k < N.length; k++) {
     var s = document.createElement('span'); frag.appendChild(s); spans.push(s);
@@ -163,15 +162,10 @@
     if (closed) return; closed = true;
     clearInterval(poll);
     finalState();
-    /* piscada: fecha devagar (meio fechado -> fechado), segura 2 s e abre devagar antes de sair */
-    var BLINK_STEP = 160, BLINK_HOLD = 2000;
-    var delay = reduce ? 0 : BLINK_STEP * 4 + BLINK_HOLD + 200;
+    var delay = reduce ? 0 : 420;
     if (!reduce) {
-      HF = HF || frame(0.5); W = W || frame(1);
-      setTimeout(function () { show(HF); }, BLINK_STEP);
-      setTimeout(function () { show(W); }, BLINK_STEP * 2);
-      setTimeout(function () { show(HF); }, BLINK_STEP * 2 + BLINK_HOLD);
-      setTimeout(function () { show(N); }, BLINK_STEP * 3 + BLINK_HOLD);
+      setTimeout(function () { W = W || frame(true); show(W); }, 0);
+      setTimeout(function () { show(N); }, 220);
     }
     setTimeout(function () {
       el.classList.add('tl-out');
