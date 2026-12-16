@@ -5,6 +5,13 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var html = document.documentElement;
   var Y = '#d8a92b', K = '#101010', ACC = ['#e58ea9', '#93b0c9', '#d8c468'];
+  /* textos conforme o idioma da página (<html lang>) */
+  var EN = /^en/i.test(html.lang || '');
+  var L = EN
+    ? { aria: 'Loading the portfolio', top: 'Design portfolio', title: 'WELC*ME', loading: '[.LOADING]', ready: '[.READY]',
+        sec: ['[.ABOUT ME]', '[.SOCIAL MEDIA]', '[.EMAIL MARKETING]', '[.WEB & APP]', '[.UX/UI]', '[.EDITORIAL]', '[.MOTION]', '[.COLLAGE]'] }
+    : { aria: 'Carregando o portfólio', top: 'Portfólio de design', title: 'BEM-VIND*', loading: '[.CARREGANDO]', ready: '[.PRONTO]',
+        sec: ['[.SOBRE MIM]', '[.SOCIAL MEDIA]', '[.E-MAIL MARKETING]', '[.SITE E APP]', '[.UX/UI]', '[.DIAGRAMAÇÃO]', '[.COLAGEM]'] };
 
   var css =
     '#tl-loader{position:fixed;inset:0;z-index:2147483000;background:#f5f5f5;color:#101010;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;transition:opacity .4s ease,visibility .4s;--tlu:calc(min(100vw,1400px)/1400)}' +
@@ -60,10 +67,10 @@
   el.id = 'tl-loader';
   el.className = 'tl-fw';
   el.setAttribute('role', 'status');
-  el.setAttribute('aria-label', 'Carregando o portfólio');
+  el.setAttribute('aria-label', L.aria);
   el.innerHTML =
-    '<div class="tl-top" aria-hidden="true"><span>Tiffany Oliveira</span><span>Portfólio de design</span></div>' +
-    '<div class="tl-mid" aria-hidden="true"><pre id="tl-face"></pre><div id="tl-title"></div><div id="tl-lab">[.CARREGANDO]</div><div id="tl-bar"></div></div>';
+    '<div class="tl-top" aria-hidden="true"><span>Tiffany Oliveira</span><span>' + L.top + '</span></div>' +
+    '<div class="tl-mid" aria-hidden="true"><pre id="tl-face"></pre><div id="tl-title"></div><div id="tl-lab">' + L.loading + '</div><div id="tl-bar"></div></div>';
   (document.body || html).appendChild(el);
   html.classList.add('tl-lock');
 
@@ -86,8 +93,8 @@
     setTimeout(fontReady, 600);
   } else fontReady();
 
-  var T = 'BEM-VIND*';
-  var SEC = ['[.SOBRE MIM]', '[.SOCIAL MEDIA]', '[.E-MAIL MARKETING]', '[.SITE E APP]', '[.UX/UI]', '[.DIAGRAMAÇÃO]', '[.COLAGEM]'];
+  var T = L.title;
+  var SEC = L.sec;
   var SCR = ".:;'`*";
   function star(c) { return '<span class="tl-st"' + (c ? ' style="color:' + c + '"' : '') + '>✱</span>'; }
   /* só mexe no caractere que mudou: menos trabalho por quadro, animação mais lisa */
@@ -124,7 +131,7 @@
       for (var q = 0; q < 20; q++) b += q < m ? '<span style="color:' + ACC[q % 3] + '">✱</span>' : '<span style="color:#cfcfcf">·</span>';
       bar.innerHTML = b + '] ' + ('00' + pct).slice(-3) + '%';
     }
-    var l = p >= 100 ? '[.PRONTO]' : SEC[Math.min(SEC.length - 1, Math.floor(p / 100 * SEC.length))];
+    var l = p >= 100 ? L.ready : SEC[Math.min(SEC.length - 1, Math.floor(p / 100 * SEC.length))];
     if (l !== lastLab) { lastLab = l; lab.textContent = l; }
   }
   function finalState() {
@@ -132,7 +139,7 @@
     show(N);
     title.innerHTML = T.split('').map(function (ch) { return ch === '*' ? star(ACC[0]) : ch; }).join('');
     bar.innerHTML = '[' + Array.apply(null, Array(20)).map(function (_, q) { return '<span style="color:' + ACC[q % 3] + '">✱</span>'; }).join('') + '] 100%';
-    lab.textContent = '[.PRONTO]';
+    lab.textContent = L.ready;
   }
 
   /* ---------- replay da animação de entrada da capa quando o loading sai ----------
