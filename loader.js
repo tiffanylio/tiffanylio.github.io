@@ -62,7 +62,7 @@
   el.setAttribute('role', 'status');
   el.setAttribute('aria-label', 'Carregando o portfólio');
   el.innerHTML =
-    '<div class="tl-top" aria-hidden="true"><span>Tiffany Oliveira</span><span>Portfolio de design</span></div>' +
+    '<div class="tl-top" aria-hidden="true"><span>Tiffany Oliveira</span><span>Portfólio de design</span></div>' +
     '<div class="tl-mid" aria-hidden="true"><pre id="tl-face"></pre><div id="tl-title"></div><div id="tl-lab">[.CARREGANDO]</div><div id="tl-bar"></div></div>';
   (document.body || html).appendChild(el);
   html.classList.add('tl-lock');
